@@ -7,6 +7,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../ads/ads.dart';
 import '../app.dart';
+import '../core/art.dart';
 import '../core/scan_content.dart';
 import '../services/history.dart';
 import 'history_page.dart';
@@ -365,7 +366,13 @@ class _CameraError extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(denied ? Icons.no_photography_outlined : Icons.error_outline, color: Colors.white70, size: 48),
+              if (denied)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: Image.asset(Art.cameraOff, width: 160, height: 160, cacheWidth: 320),
+                )
+              else
+                const Icon(Icons.error_outline, color: Colors.white70, size: 48),
               const SizedBox(height: 16),
               Text(
                 denied

@@ -120,13 +120,31 @@ void mark(Canvas c, Rect box, {bool mono = false}) {
   );
 }
 
+/// Icon art and feature photo made on homidev (assets/ASSET-REGISTER.md).
+const iconArtPath = 'assets/icons/20261126-1444-qr-code-scanner-icon-01_cutout.png';
+const featurePhotoPath = 'assets/images/20261126-1444-qr-code-scanner-image-01_raw.png';
+
+/// The rounded white tile inside the 1024px icon cutout (its alpha bounding box, padded).
+const iconTile = Rect.fromLTRB(200, 214, 824, 826);
+
+late ui.Image iconArt;
+late ui.Image featurePhoto;
+
+/// Draws the homidev icon tile centred in [box].
+void tile(Canvas c, Rect box) {
+  final scale = box.width / iconTile.width;
+  final dst = Rect.fromCenter(center: box.center, width: box.width, height: iconTile.height * scale);
+  c.drawImageRect(iconArt, iconTile, dst, Paint()..filterQuality = FilterQuality.high);
+}
+
 Future<void> makeIcons() async {
   const sizes = {'mdpi': 1.0, 'hdpi': 1.5, 'xhdpi': 2.0, 'xxhdpi': 3.0, 'xxxhdpi': 4.0};
   for (final e in sizes.entries) {
     // Adaptive layers are 108dp; the mark sits inside the 66dp safe zone.
     final fg = (108 * e.value).round();
     Rect safe(Size s) => Rect.fromCenter(center: s.center(Offset.zero), width: s.width * 0.56, height: s.height * 0.56);
-    await save('$res/drawable-${e.key}/ic_launcher_foreground.png', fg, fg, (c, s) => mark(c, safe(s)));
+    // Foreground: the homidev tile inside the safe zone. Monochrome (themed icons) keeps the code-drawn mark.
+    await save('$res/drawable-${e.key}/ic_launcher_foreground.png', fg, fg, (c, s) => tile(c, safe(s)));
     await save('$res/drawable-${e.key}/ic_launcher_monochrome.png', fg, fg, (c, s) => mark(c, safe(s), mono: true));
     await save('$res/drawable-${e.key}/ic_launcher_background.png', fg, fg, (c, s) => background(c, Offset.zero & s));
 
@@ -135,7 +153,7 @@ Future<void> makeIcons() async {
       final r = RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(s.width * 0.22));
       c.clipRRect(r);
       background(c, Offset.zero & s);
-      mark(c, Rect.fromCenter(center: s.center(Offset.zero), width: s.width * 0.7, height: s.height * 0.7));
+      tile(c, Rect.fromCenter(center: s.center(Offset.zero), width: s.width * 0.68, height: s.height * 0.68));
     });
   }
   File('$res/mipmap-anydpi-v26/ic_launcher.xml')
@@ -150,7 +168,7 @@ Future<void> makeIcons() async {
   // Play icon: full square, Play applies its own mask.
   await save('store-assets/icon-512.png', 512, 512, (c, s) {
     background(c, Offset.zero & s);
-    mark(c, Rect.fromCenter(center: s.center(Offset.zero), width: s.width * 0.66, height: s.height * 0.66));
+    tile(c, Rect.fromCenter(center: s.center(Offset.zero), width: s.width * 0.64, height: s.height * 0.64));
   });
 }
 
@@ -167,39 +185,57 @@ void text(Canvas c, String t, Offset at, TextStyle style, {double maxWidth = 200
 Future<void> featureGraphic() async {
   await save('store-assets/feature-graphic-1024x500.png', 1024, 500, (c, s) {
     background(c, Offset.zero & s);
-    c.drawCircle(
-      const Offset(230, 250),
-      260,
+    // homidev photo on the left (scaled to the full height, nudged up to keep the table card), fading into teal.
+    const photo = Rect.fromLTWH(-40, -40, 580, 580);
+    c.drawImageRect(
+      featurePhoto,
+      Rect.fromLTWH(0, 0, featurePhoto.width.toDouble(), featurePhoto.height.toDouble()),
+      photo,
+      Paint()..filterQuality = FilterQuality.high,
+    );
+    c.drawRect(
+      const Rect.fromLTWH(300, 0, 260, 500),
       Paint()
-        ..shader = ui.Gradient.radial(const Offset(230, 250), 260, [
-          Colors.white.withValues(alpha: 0.14),
-          Colors.white.withValues(alpha: 0),
+        ..shader = ui.Gradient.linear(const Offset(300, 0), const Offset(540, 0), [
+          const Color(0xFF009E80).withValues(alpha: 0),
+          const Color(0xFF00957A),
         ]),
     );
-    mark(c, Rect.fromCenter(center: const Offset(230, 250), width: 300, height: 300));
     const title = TextStyle(
       fontFamily: 'Roboto',
       fontWeight: FontWeight.w900,
-      fontSize: 116,
+      fontSize: 104,
       color: Colors.white,
       letterSpacing: -2,
     );
-    text(c, 'ScanLink', const Offset(440, 110), title);
+    tile(c, const Rect.fromLTWH(560, 70, 96, 96));
+    text(c, 'ScanLink', const Offset(556, 170), title);
     text(
       c,
       'QR & barcode scanner',
-      const Offset(446, 255),
-      const TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w500, fontSize: 40, color: Colors.white),
+      const Offset(562, 300),
+      const TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w500, fontSize: 38, color: Colors.white),
     );
     text(
       c,
-      'Camera or gallery · Opens links in one tap · No login',
-      const Offset(448, 330),
+      'Camera or gallery · Opens links in one tap',
+      const Offset(564, 366),
       TextStyle(
         fontFamily: 'Roboto',
         fontWeight: FontWeight.w400,
         fontSize: 22,
-        color: Colors.white.withValues(alpha: 0.85),
+        color: Colors.white.withValues(alpha: 0.9),
+      ),
+    );
+    text(
+      c,
+      'No login · Scans stay on your phone',
+      const Offset(564, 400),
+      TextStyle(
+        fontFamily: 'Roboto',
+        fontWeight: FontWeight.w400,
+        fontSize: 22,
+        color: Colors.white.withValues(alpha: 0.9),
       ),
     );
   });
@@ -282,6 +318,8 @@ void main() {
         loader.addFont(Future.value(ByteData.sublistView(File('$fonts/Roboto-$f.ttf').readAsBytesSync())));
       }
       await loader.load();
+      iconArt = await loadImage(iconArtPath);
+      featurePhoto = await loadImage(featurePhotoPath);
       await makeIcons();
       await featureGraphic();
       await screenshots();

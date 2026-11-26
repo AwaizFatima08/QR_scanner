@@ -8,7 +8,7 @@ import 'views/scanner_page.dart';
 
 /// Shown on the About sheet. Keep in step with `version:` in pubspec.yaml
 /// (test/app_test.dart checks this).
-const appVersion = '1.0.0';
+const appVersion = '1.0.1';
 const appName = 'ScanLink';
 
 const brand = Color(0xFF00B894);

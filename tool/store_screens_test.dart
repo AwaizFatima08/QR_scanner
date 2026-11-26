@@ -22,6 +22,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const logical = Size(411, 890);
 ui.Image? qrImage;
+ui.Image? tableImage;
+
+/// homidev photo of a cafe table (assets/ASSET-REGISTER.md); its blank card sits ~56% down the picture.
+const tablePath = 'assets/images/20261126-1444-qr-code-scanner-image-04_raw.png';
 const ratio = 1080 / 411;
 final boundary = GlobalKey();
 
@@ -36,46 +40,57 @@ Future<void> loadFonts() async {
   await (FontLoader('MaterialIcons')..addFont(Future.value(read('MaterialIcons-Regular.otf')))).load();
 }
 
-/// Stand-in for the camera: a printed QR code on a desk.
+/// Stand-in for the camera: ScanLink's real QR code on the card of a homidev cafe-table photo.
 class FakeCameraScene extends StatelessWidget {
   const FakeCameraScene({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF5B5148), Color(0xFF2E2925), Color(0xFF1B1816)],
-        ),
-      ),
-      child: Align(
-        alignment: const Alignment(0, -0.1),
-        child: Transform.rotate(
-          angle: -0.05,
-          child: Container(
-            width: 230,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF7F4EE),
-              borderRadius: BorderRadius.circular(10),
-              boxShadow: const [BoxShadow(blurRadius: 24, color: Colors.black54, offset: Offset(0, 10))],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                RawImage(image: qrImage, width: 202, height: 202, filterQuality: FilterQuality.none),
-                const SizedBox(height: 8),
-                const Text(
-                  'Scan for our menu',
-                  style: TextStyle(color: Color(0xFF3A3530), fontSize: 13, fontWeight: FontWeight.w500),
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Scale the square photo so its card lands under the scan frame (45% down the screen).
+        final side = box.maxHeight * 1.3;
+        final top = box.maxHeight * 0.45 - side * 0.56;
+        return ClipRect(
+          child: Stack(
+            children: [
+              Positioned(
+                left: (box.maxWidth - side) / 2,
+                top: top,
+                width: side,
+                height: side,
+                child: RawImage(image: tableImage, fit: BoxFit.cover, filterQuality: FilterQuality.high),
+              ),
+              Align(
+                alignment: const Alignment(0, -0.1),
+                child: Transform.rotate(
+                  angle: -0.03,
+                  child: Container(
+                    width: 214,
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8F8F6),
+                      borderRadius: BorderRadius.circular(6),
+                      boxShadow: const [BoxShadow(blurRadius: 10, color: Colors.black26, offset: Offset(0, 4))],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        RawImage(image: qrImage, width: 190, height: 190, filterQuality: FilterQuality.none),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Scan for our menu',
+                          style: TextStyle(color: Color(0xFF3A3530), fontSize: 13, fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -87,6 +102,10 @@ Future<(AppServices, ScannerPageState)> pump(WidgetTester tester, {Map<String, O
   SharedPreferences.setMockInitialValues({'vibrate': false, ...prefs});
   final sp = await SharedPreferences.getInstance();
   final settings = Settings(sp);
+  tableImage ??= await tester.runAsync(() async {
+    final codec = await ui.instantiateImageCodec(File(tablePath).readAsBytesSync());
+    return (await codec.getNextFrame()).image;
+  });
   qrImage ??= await tester.runAsync(() async {
     final codec = await ui.instantiateImageCodec(File('store-assets/src/qr-homilabs.png').readAsBytesSync());
     return (await codec.getNextFrame()).image;

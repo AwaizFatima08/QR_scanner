@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../ads/ads.dart';
 import '../app.dart';
+import '../core/art.dart';
 import '../core/formats.dart';
 import '../core/scan_content.dart';
 import '../services/history.dart';
@@ -47,14 +48,24 @@ class HistoryPage extends StatelessWidget {
           ),
           body: entries.isEmpty
               ? Center(
-                  child: Padding(
+                  child: SingleChildScrollView(
                     padding: const EdgeInsets.all(32),
-                    child: Text(
-                      services.settings.saveHistory
-                          ? 'No scans yet.\nCodes you scan will appear here.'
-                          : 'History is turned off in Settings.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: Image.asset(Art.historyEmpty, width: 200, height: 200, cacheWidth: 400),
+                        ),
+                        const SizedBox(height: 24),
+                        Text(
+                          services.settings.saveHistory
+                              ? 'No scans yet.\nCodes you scan will appear here.'
+                              : 'History is turned off in Settings.',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      ],
                     ),
                   ),
                 )
