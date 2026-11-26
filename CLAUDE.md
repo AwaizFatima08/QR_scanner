@@ -25,7 +25,11 @@ text, map, Wi-Fi details, contact, product search). No login, no accounts, no se
 **Submitted to Google Play 2026-10-23**: production release 1.0.0 (versionCode 1), full roll-out, 178 countries +
 rest of world, managed publishing OFF (goes live on approval; Google says up to 7 days). Play Console app id
 `4973346106816963509` (Homilabs org account). Listing, app content answers and graphics: `docs/play-listing.md`.
-Signed AAB: `releases/v1.0.0-1/scanlink-1.0.0-1.aab`. Next versionCode must be ≥ 2.
+Signed AAB: `releases/v1.0.0-1/scanlink-1.0.0-1.aab`.
+**1.0.1 (versionCode 2), built 2026-11-26** — graphics upgrade with homidev Z-Image art (icon, feature graphic,
+store camera scene, in-app history-empty and camera-off illustrations; approved by Homi, `assets/ASSET-REGISTER.md`).
+Signed AAB `releases/v1.0.1-2/scanlink-1.0.1-2.aab` (not uploaded yet). Store graphics regenerated in `store-assets/`.
+Next versionCode must be ≥ 3.
 AdMob app `ca-app-pub-2087846699268567~9562396258` ("Requires review / limited serving"). **After the app is live:**
 AdMob → Apps → ScanLink → Add store (link the Play listing) so ads serve fully, and check app-ads.txt shows verified.
 Tested on a real phone (OPPO CPH2743, 2026-10-23): camera scan and gallery scan both open links correctly. On that
