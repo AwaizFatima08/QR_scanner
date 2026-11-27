@@ -21,14 +21,16 @@ text, map, Wi-Fi details, contact, product search). No login, no accounts, no se
   and /terms#scanlink (source `/mnt/storage/projects/homilabs_tools/site/`, uploaded manually via hPanel File Manager;
   live since 2026-10-23).
 
-## Status (2026-10-23)
+## Status (2026-11-27)
 **Submitted to Google Play 2026-10-23**: production release 1.0.0 (versionCode 1), full roll-out, 178 countries +
 rest of world, managed publishing OFF (goes live on approval; Google says up to 7 days). Play Console app id
 `4973346106816963509` (Homilabs org account). Listing, app content answers and graphics: `docs/play-listing.md`.
 Signed AAB: `releases/v1.0.0-1/scanlink-1.0.0-1.aab`.
 **1.0.1 (versionCode 2), built 2026-11-26** — graphics upgrade with homidev Z-Image art (icon, feature graphic,
 store camera scene, in-app history-empty and camera-off illustrations; approved by Homi, `assets/ASSET-REGISTER.md`).
-Signed AAB `releases/v1.0.1-2/scanlink-1.0.1-2.aab` (not uploaded yet). Store graphics regenerated in `store-assets/`.
+Signed AAB `releases/v1.0.1-2/scanlink-1.0.1-2.aab`. **Sent for review 2026-11-27** (production, full roll-out) together
+with the new store icon, feature graphic and 6 screenshots from `store-assets/` (AI asset declaration: Homi chose
+"Don't label"). Play shows the app live since 2026-11-22; Play Console listing name is `QR & Barcode Scanner: ScanLink`.
 Next versionCode must be ≥ 3.
 AdMob app `ca-app-pub-2087846699268567~9562396258` ("Requires review / limited serving"). **After the app is live:**
 AdMob → Apps → ScanLink → Add store (link the Play listing) so ads serve fully, and check app-ads.txt shows verified.
